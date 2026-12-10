@@ -96,3 +96,9 @@ to `/usr/share/applications`, and copy the contents of `icons/hicolor` into
 After changing the source logo, regenerate the platform files with
 `python3 Patlite.Avalonia/Packaging/generate-icons.py` (requires Pillow).
 Normal builds use the generated files and do not require Python or Pillow.
+
+Application (client) ID
+68c0aa07-0dfc-432a-9d4a-cb6f91445341
+
+Directory (tenant) ID
+1dec29b4-9a5d-41fc-9c75-cdb2cb9c7fe6
