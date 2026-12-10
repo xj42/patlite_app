@@ -1,6 +1,4 @@
-using Patlite.lib;
-
-namespace Patlite.Avalonia.Services;
+namespace Patlite.lib;
 
 internal sealed record TeamsPresence(string? Availability, string? Activity)
 {

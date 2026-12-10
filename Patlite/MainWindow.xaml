@@ -3,7 +3,6 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:sys="clr-namespace:System;assembly=mscorlib"
         xmlns:local="clr-namespace:Patlite"
         xmlns:pns="clr-namespace:Patlite.lib;assembly=Patlite.lib"
         mc:Ignorable="d"
@@ -11,28 +10,10 @@
 
     <!-- Resources -->
     <Window.Resources>
-        <!-- Enum providers -->
-        <ObjectDataProvider x:Key="La6Colours" MethodName="GetValues" ObjectType="{x:Type sys:Enum}">
-            <ObjectDataProvider.MethodParameters>
-                <x:Type TypeName="pns:La6Colour"/>
-            </ObjectDataProvider.MethodParameters>
-        </ObjectDataProvider>
-
-        <ObjectDataProvider x:Key="FlashValues" MethodName="GetValues" ObjectType="{x:Type sys:Enum}">
-            <ObjectDataProvider.MethodParameters>
-                <x:Type TypeName="pns:Flash"/>
-            </ObjectDataProvider.MethodParameters>
-        </ObjectDataProvider>
-
-        <ObjectDataProvider x:Key="BuzzerValues" MethodName="GetValues" ObjectType="{x:Type sys:Enum}">
-            <ObjectDataProvider.MethodParameters>
-                <x:Type TypeName="pns:BuzzerPattern"/>
-            </ObjectDataProvider.MethodParameters>
-        </ObjectDataProvider>
-
         <!-- Converters (define classes in Patlite namespace) -->
         <local:La6ColourToBrushConverter x:Key="La6ColourToBrushConverter"/>
         <local:InverseBoolConverter x:Key="InverseBoolConverter"/>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
 
         <!-- Styles -->
         <Style x:Key="LabelStyle" TargetType="TextBlock">
@@ -112,19 +93,19 @@
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="Flash:" Style="{StaticResource LabelStyle}"/>
                     <ComboBox Width="100"
-                              ItemsSource="{Binding Source={StaticResource FlashValues}}"
+                              ItemsSource="{Binding FlashValues}"
                               SelectedItem="{Binding Flash, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="Buzzer:" Style="{StaticResource LabelStyle}"/>
                     <ComboBox Width="100"
-                              ItemsSource="{Binding Source={StaticResource BuzzerValues}}"
+                              ItemsSource="{Binding BuzzerValues}"
                               SelectedItem="{Binding Buzzer, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                 </StackPanel>
             </StackPanel>
             
-            <StackPanel Orientation="Horizontal" DockPanel.Dock="Bottom"  VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Top" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="Current Flash:" Style="{StaticResource LabelStyle}"/>
                     <TextBlock Text="{Binding AppliedFlash}"/>
@@ -133,6 +114,40 @@
                     <TextBlock Text="{Binding AppliedBuzzer}"/>
                 </StackPanel>
             </StackPanel>
+
+            <DockPanel Margin="0,8,0,0">
+                <ToggleButton x:Name="TeamsButton" DockPanel.Dock="Left" Content="Teams…" Padding="7,2"
+                              AutomationProperties.Name="Microsoft Teams settings"/>
+                <Popup Placement="Bottom" PlacementTarget="{Binding ElementName=TeamsButton}"
+                       IsOpen="{Binding IsChecked, ElementName=TeamsButton, Mode=TwoWay}" StaysOpen="False"
+                       DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                    <Border Padding="12" Width="290"
+                            Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}"
+                            BorderBrush="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock Text="Microsoft Teams" FontWeight="SemiBold"/>
+                            <TextBlock Text="Application (client) ID" Margin="0,8,0,2"/>
+                            <TextBox AutomationProperties.Name="Application (client) ID"
+                                     Text="{Binding Teams.ClientId, UpdateSourceTrigger=PropertyChanged}"
+                                     IsEnabled="{Binding Teams.IsActive, Converter={StaticResource InverseBoolConverter}}"/>
+                            <TextBlock Text="Directory (tenant) ID" Margin="0,8,0,2"/>
+                            <TextBox AutomationProperties.Name="Directory (tenant) ID"
+                                     Text="{Binding Teams.TenantId, UpdateSourceTrigger=PropertyChanged}"
+                                     IsEnabled="{Binding Teams.IsActive, Converter={StaticResource InverseBoolConverter}}"/>
+                            <TextBlock Text="{Binding Teams.Status}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding Teams.StorageMessage}" TextWrapping="Wrap"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <Button Content="Sign in with Microsoft…" Command="{Binding Teams.ConnectCommand}" Padding="6,2"/>
+                                <Button Content="{Binding Teams.StopLabel}" Command="{Binding Teams.StopCommand}"
+                                        Visibility="{Binding Teams.IsActive, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                        Margin="8,0,0,0" Padding="6,2"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Popup>
+                <TextBlock Text="{Binding Teams.Status}" ToolTip="{Binding Teams.Status}" Margin="8,0,0,0"
+                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+            </DockPanel>
 
         </DockPanel>
 
@@ -155,7 +170,7 @@
             <!-- Tier 1 -->
             <TextBlock Grid.Row="0" Grid.Column="0" Text="Tier 1" Style="{StaticResource LabelStyle}"/>
             <ComboBox Grid.Row="0" Grid.Column="1" Width="100" Margin="0,4"
-                      ItemsSource="{Binding Source={StaticResource La6Colours}}"
+                      ItemsSource="{Binding La6Colours}"
                       ItemTemplate="{StaticResource ColourItemTemplate}"
                       SelectedItem="{Binding Tier1, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
             <Ellipse Grid.Row="0" Grid.Column="2" Width="20" Height="20" StrokeThickness="0.5" Stroke="Black" Margin="8,0,0,0"    Style="{StaticResource TierIndicatorStyle}"
@@ -164,7 +179,7 @@
             <!-- Tier 2 -->
             <TextBlock Grid.Row="1" Grid.Column="0" Text="Tier 2" Style="{StaticResource LabelStyle}"/>
             <ComboBox Grid.Row="1" Grid.Column="1" Width="100" Margin="0,4"
-                      ItemsSource="{Binding Source={StaticResource La6Colours}}"
+                      ItemsSource="{Binding La6Colours}"
                       ItemTemplate="{StaticResource ColourItemTemplate}"
                       SelectedItem="{Binding Tier2, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
             <Ellipse Grid.Row="1" Grid.Column="2" Width="20" Height="20" StrokeThickness="0.5" Stroke="Black" Margin="8,0,0,0"    Style="{StaticResource TierIndicatorStyle}"
@@ -173,7 +188,7 @@
             <!-- Tier 3 -->
             <TextBlock Grid.Row="2" Grid.Column="0" Text="Tier 3" Style="{StaticResource LabelStyle}"/>
             <ComboBox Grid.Row="2" Grid.Column="1" Width="100" Margin="0,4"
-                      ItemsSource="{Binding Source={StaticResource La6Colours}}"
+                      ItemsSource="{Binding La6Colours}"
                       ItemTemplate="{StaticResource ColourItemTemplate}"
                       SelectedItem="{Binding Tier3, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
             <Ellipse Grid.Row="2" Grid.Column="2" Width="20" Height="20" StrokeThickness="0.5" Stroke="Black" Margin="8,0,0,0"    Style="{StaticResource TierIndicatorStyle}"
@@ -182,7 +197,7 @@
             <!-- Tier 4 -->
             <TextBlock Grid.Row="3" Grid.Column="0" Text="Tier 4" Style="{StaticResource LabelStyle}"/>
             <ComboBox Grid.Row="3" Grid.Column="1" Width="100" Margin="0,4"
-                      ItemsSource="{Binding Source={StaticResource La6Colours}}"
+                      ItemsSource="{Binding La6Colours}"
                       ItemTemplate="{StaticResource ColourItemTemplate}"
                       SelectedItem="{Binding Tier4, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
             <Ellipse Grid.Row="3" Grid.Column="2" Width="20" Height="20" StrokeThickness="0.5" Stroke="Black" Margin="8,0,0,0"    Style="{StaticResource TierIndicatorStyle}"
@@ -191,7 +206,7 @@
             <!-- Tier 5 -->
             <TextBlock Grid.Row="4" Grid.Column="0" Text="Tier 5" Style="{StaticResource LabelStyle}"/>
             <ComboBox Grid.Row="4" Grid.Column="1" Width="100" Margin="0,4"
-                      ItemsSource="{Binding Source={StaticResource La6Colours}}"
+                      ItemsSource="{Binding La6Colours}"
                       ItemTemplate="{StaticResource ColourItemTemplate}"
                       SelectedItem="{Binding Tier5, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
             <Ellipse Grid.Row="4" Grid.Column="2" Width="20" Height="20" StrokeThickness="0.5" Stroke="Black" Margin="8,0,0,0"    Style="{StaticResource TierIndicatorStyle}"

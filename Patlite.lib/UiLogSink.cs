@@ -1,17 +1,15 @@
-using System.IO;
-using Patlite.Avalonia.ViewModels;
 using Serilog.Core;
 using Serilog.Events;
 using Serilog.Formatting.Display;
 
-namespace Patlite.Avalonia.Services;
+namespace Patlite.lib;
 
-public sealed class UiLogSink : ILogEventSink, IDisposable
+public sealed class UiLogSink : ILogEventSink
 {
-    private readonly MainViewModel _vm;
+    private readonly ControllerViewModel _vm;
     private readonly MessageTemplateTextFormatter _formatter;
 
-    public UiLogSink(MainViewModel vm, string? template = null)
+    public UiLogSink(ControllerViewModel vm, string? template = null)
     {
         _vm = vm;
         _formatter = new MessageTemplateTextFormatter(
@@ -23,9 +21,5 @@ public sealed class UiLogSink : ILogEventSink, IDisposable
         using var sw = new StringWriter();
         _formatter.Format(logEvent, sw);
         _vm.AddUiLogLine(sw.ToString().TrimEnd());
-    }
-
-    public void Dispose()
-    {
     }
 }

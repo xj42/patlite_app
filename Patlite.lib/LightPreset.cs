@@ -1,6 +1,4 @@
-using Patlite.lib;
-
-namespace Patlite.Avalonia;
+namespace Patlite.lib;
 
 public class LightPreset
 {

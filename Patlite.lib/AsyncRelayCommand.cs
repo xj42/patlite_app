@@ -1,6 +1,6 @@
 using System.Windows.Input;
 
-namespace Patlite.Avalonia;
+namespace Patlite.lib;
 
 public sealed class AsyncRelayCommand : ICommand
 {

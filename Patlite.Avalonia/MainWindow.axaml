@@ -4,7 +4,6 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="using:Patlite.Avalonia.ViewModels"
         xmlns:local="using:Patlite.Avalonia.Converters"
-        xmlns:models="using:Patlite.Avalonia"
         xmlns:pns="using:Patlite.lib"
         xmlns:behaviors="using:Patlite.Avalonia.Behaviors"
         mc:Ignorable="d"
@@ -23,7 +22,6 @@
         FontSize="12">
   <Window.Resources>
     <local:La6ColourToBrushConverter x:Key="ColourBrush" />
-    <local:InverseBoolConverter x:Key="InverseBool" />
     <local:FlashToBoolConverter x:Key="IsFlashing" />
 
     <DataTemplate x:Key="ColourItemTemplate" x:DataType="pns:La6Colour">
@@ -156,17 +154,17 @@
                 <TextBlock Text="Microsoft Teams" FontWeight="SemiBold" />
                 <TextBlock Text="Application (client) ID" Classes="fieldLabel" />
                 <TextBox AutomationProperties.Name="Application (client) ID"
-                         Text="{Binding Teams.ClientId, Mode=TwoWay}"
-                         IsEnabled="{Binding Teams.IsActive, Converter={StaticResource InverseBool}}" />
+                         Text="{Binding Teams.ClientId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                         IsEnabled="{Binding !Teams.IsActive}" />
                 <TextBlock Text="Directory (tenant) ID" Classes="fieldLabel" />
                 <TextBox AutomationProperties.Name="Directory (tenant) ID"
-                         Text="{Binding Teams.TenantId, Mode=TwoWay}"
-                         IsEnabled="{Binding Teams.IsActive, Converter={StaticResource InverseBool}}" />
+                         Text="{Binding Teams.TenantId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                         IsEnabled="{Binding !Teams.IsActive}" />
                 <TextBlock Text="{Binding Teams.Status}" TextWrapping="Wrap" />
                 <TextBlock Text="{Binding Teams.StorageMessage}" TextWrapping="Wrap" Foreground="DimGray" />
                 <StackPanel Orientation="Horizontal" Spacing="8">
                   <Button Content="Sign in with Microsoft…" Command="{Binding Teams.ConnectCommand}"
-                          IsVisible="{Binding Teams.IsActive, Converter={StaticResource InverseBool}}" />
+                          IsVisible="{Binding !Teams.IsActive}" />
                   <Button Content="{Binding Teams.StopLabel}" Command="{Binding Teams.StopCommand}"
                           IsVisible="{Binding Teams.IsActive}" />
                 </StackPanel>
@@ -234,7 +232,7 @@
           </ItemsPanelTemplate>
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="models:LightPreset">
+          <DataTemplate x:DataType="pns:LightPreset">
             <Button Content="{Binding Name}" Margin="0,3" HorizontalAlignment="Stretch"
                     Command="{Binding $parent[Window].DataContext.ApplyAndSendPresetCommand}"
                     CommandParameter="{Binding}" />
@@ -253,9 +251,9 @@
       <TextBlock Grid.Column="0" VerticalAlignment="Center"
                  Text="{Binding IsBusy, StringFormat='Busy: {0}'}" />
       <Button Grid.Column="2" Content="Off" HorizontalAlignment="Stretch" Command="{Binding OffCommand}"
-              IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}" />
+              IsEnabled="{Binding !IsBusy}" />
       <Button Grid.Column="4" Content="Send" HorizontalAlignment="Stretch" Command="{Binding SendCommand}"
-              IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}" />
+              IsEnabled="{Binding !IsBusy}" />
     </Grid>
   </Grid>
 </Window>

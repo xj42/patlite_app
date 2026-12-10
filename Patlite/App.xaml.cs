@@ -26,6 +26,7 @@ namespace Patlite
                     services.AddSingleton<MainWindow>();
                     services.AddSingleton<IPNS, PNS>();
                     services.AddSingleton<IPatliteCommandBuilder, PatliteCommandBuilder>();
+                    services.AddSingleton<TeamsPresenceClient>();
 
                     // Logging (uses default providers; add Serilog here if you want)
                     services.AddLogging(builder =>
@@ -50,6 +51,8 @@ namespace Patlite
             var loggerFactory = HostInstance.Services.GetRequiredService<ILoggerFactory>();
             loggerFactory.AddSerilog(Log.Logger, dispose: false);
             var mainWindow = HostInstance.Services.GetRequiredService<MainWindow>();
+            mainWindow.Loaded += async (_, _) => await vm.Teams.RestoreAsync();
+            mainWindow.Closed += (_, _) => vm.Teams.Stop();
             mainWindow.Show();
 
             Serilog.Log.Information("UI logging initialized.");

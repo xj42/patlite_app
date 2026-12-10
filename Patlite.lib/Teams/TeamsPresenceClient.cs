@@ -5,7 +5,7 @@ using System.Text.Json;
 using Microsoft.Identity.Client;
 using Microsoft.Identity.Client.Extensions.Msal;
 
-namespace Patlite.Avalonia.Services;
+namespace Patlite.lib;
 
 public sealed class TeamsPresenceClient : IDisposable
 {

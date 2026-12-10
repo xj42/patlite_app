@@ -1,4 +1,4 @@
-namespace Patlite.Avalonia.Services;
+namespace Patlite.lib;
 
 public interface IUiDispatcher
 {
