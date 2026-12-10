@@ -29,6 +29,7 @@ public partial class App : Application
             collection.AddSingleton<IUiDispatcher, AvaloniaUiDispatcher>();
             collection.AddSingleton<IPNS, PNS>();
             collection.AddSingleton<IPatliteCommandBuilder, PatliteCommandBuilder>();
+            collection.AddSingleton<TeamsPresenceClient>();
             collection.AddLogging(builder => builder.SetMinimumLevel(LogLevel.Information));
 
             _services = collection.BuildServiceProvider();
@@ -47,6 +48,8 @@ public partial class App : Application
             {
                 DataContext = vm
             };
+            desktop.MainWindow.Opened += async (_, _) => await vm.Teams.RestoreAsync();
+            desktop.MainWindow.Closed += (_, _) => vm.Teams.Stop();
 
             desktop.Exit += (_, _) =>
             {

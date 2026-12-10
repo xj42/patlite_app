@@ -12,11 +12,13 @@ public class MainViewModel : ViewModelBase
     private readonly IPNS _pns;
     private readonly IUiDispatcher _uiDispatcher;
 
-    public MainViewModel(ILogger<MainViewModel> logger, IPNS pns, IUiDispatcher uiDispatcher)
+    public MainViewModel(ILogger<MainViewModel> logger, IPNS pns, IUiDispatcher uiDispatcher,
+        TeamsPresenceClient teamsClient)
     {
         _logger = logger;
         _pns = pns;
         _uiDispatcher = uiDispatcher;
+        Teams = new TeamsViewModel(this, teamsClient);
 
         La6Colours = Enum.GetValues<La6Colour>();
         FlashValues = Enum.GetValues<Flash>();
@@ -47,6 +49,7 @@ public class MainViewModel : ViewModelBase
     public ICommand SendCommand { get; }
     public ICommand OffCommand { get; }
     public ICommand ApplyAndSendPresetCommand { get; }
+    public TeamsViewModel Teams { get; }
 
     public IReadOnlyList<La6Colour> La6Colours { get; }
     public IReadOnlyList<Flash> FlashValues { get; }
@@ -234,93 +237,29 @@ public class MainViewModel : ViewModelBase
     private bool TryParsePort(out int port)
         => int.TryParse(Port, out port) && port is >= 1 and <= 65535;
 
-    private bool IsEndpointValid()
-        => !string.IsNullOrWhiteSpace(Ip) && TryParsePort(out _);
+    private bool IsEndpointValid() => GetEndpoint().HasValue;
+
+    internal PatliteConfig? GetEndpoint() => !string.IsNullOrWhiteSpace(Ip) && TryParsePort(out var port)
+        ? new PatliteConfig { ip = Ip.Trim(), port = port }
+        : null;
 
     private async Task SendAsync(object? _)
     {
-        if (!TryParsePort(out var port))
+        await TransmitAsync(GetEndpoint(), new PatlitePattern
         {
-            return;
-        }
-
-        IsBusy = true;
-        try
-        {
-            var cfg = new PatliteConfig { ip = Ip, port = port };
-            var pattern = new PatlitePattern
-            {
-                Tier1 = Tier1,
-                Tier2 = Tier2,
-                Tier3 = Tier3,
-                Tier4 = Tier4,
-                Tier5 = Tier5,
-                Flash = Flash,
-                Buzzer = Buzzer
-            };
-
-            var ok = await _pns.SendPnsAsync(cfg, pattern, CancellationToken.None);
-            if (ok)
-            {
-                _logger.LogInformation("Pattern sent.");
-                ApplyPatternToApplied(pattern);
-            }
-            else
-            {
-                _logger.LogWarning("Failed to send pattern.");
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Unexpected error while sending pattern.");
-        }
-        finally
-        {
-            IsBusy = false;
-        }
+            Tier1 = Tier1,
+            Tier2 = Tier2,
+            Tier3 = Tier3,
+            Tier4 = Tier4,
+            Tier5 = Tier5,
+            Flash = Flash,
+            Buzzer = Buzzer
+        }, "Pattern");
     }
 
     private async Task OffAsync(object? _)
     {
-        if (!TryParsePort(out var port))
-        {
-            return;
-        }
-
-        IsBusy = true;
-        try
-        {
-            var cfg = new PatliteConfig { ip = Ip, port = port };
-            var off = new PatlitePattern
-            {
-                Tier1 = La6Colour.Off,
-                Tier2 = La6Colour.Off,
-                Tier3 = La6Colour.Off,
-                Tier4 = La6Colour.Off,
-                Tier5 = La6Colour.Off,
-                Flash = Flash.Off,
-                Buzzer = BuzzerPattern.Off
-            };
-
-            var ok = await _pns.SendPnsAsync(cfg, off, CancellationToken.None);
-            if (ok)
-            {
-                _logger.LogInformation("Off sent.");
-                ApplyPatternToApplied(off);
-            }
-            else
-            {
-                _logger.LogWarning("Failed to send Off.");
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Unexpected error while sending Off.");
-        }
-        finally
-        {
-            IsBusy = false;
-        }
+        await TransmitAsync(GetEndpoint(), new PatlitePattern(), "Off");
     }
 
     private async Task ApplyAndSendPresetAsync(object? parameter)
@@ -330,45 +269,56 @@ public class MainViewModel : ViewModelBase
             return;
         }
 
-        if (!TryParsePort(out var port) || string.IsNullOrWhiteSpace(Ip))
+        await TransmitAsync(GetEndpoint(), new PatlitePattern
         {
-            return;
-        }
+            Tier1 = preset.Tier1,
+            Tier2 = preset.Tier2,
+            Tier3 = preset.Tier3,
+            Tier4 = preset.Tier4,
+            Tier5 = preset.Tier5,
+            Flash = preset.Flash,
+            Buzzer = preset.Buzzer
+        }, $"Preset '{preset.Name}'");
+    }
 
+    internal Task<bool> SendTeamsAsync(PatliteConfig endpoint, string status, La6Colour colour,
+        CancellationToken cancellationToken) => TransmitAsync(endpoint,
+            new PatlitePattern { Tier1 = colour }, $"Teams {status}", cancellationToken);
+
+    private async Task<bool> TransmitAsync(PatliteConfig? endpoint, PatlitePattern pattern, string description,
+        CancellationToken cancellationToken = default)
+    {
+        if (IsBusy || endpoint is not { } cfg || cancellationToken.IsCancellationRequested)
+        {
+            return false;
+        }
         IsBusy = true;
         try
         {
-            var cfg = new PatliteConfig { ip = Ip, port = port };
-            var pattern = new PatlitePattern
-            {
-                Tier1 = preset.Tier1,
-                Tier2 = preset.Tier2,
-                Tier3 = preset.Tier3,
-                Tier4 = preset.Tier4,
-                Tier5 = preset.Tier5,
-                Flash = preset.Flash,
-                Buzzer = preset.Buzzer
-            };
-
-            var ok = await _pns.SendPnsAsync(cfg, pattern, CancellationToken.None);
+            var ok = await _pns.SendPnsAsync(cfg, pattern, cancellationToken);
             if (ok)
             {
-                _logger.LogInformation("Preset '{Name}' sent.", preset.Name);
+                _logger.LogInformation("{Description} sent.", description);
                 ApplyPatternToApplied(pattern);
             }
-            else
+            else if (!cancellationToken.IsCancellationRequested)
             {
-                _logger.LogWarning("Failed to send preset '{Name}'.", preset.Name);
+                _logger.LogWarning("Failed to send {Description}.", description);
             }
+            return ok;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            return false;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error sending preset '{Name}'", preset.Name);
+            _logger.LogError(ex, "Error sending {Description}.", description);
+            return false;
         }
         finally
         {
             IsBusy = false;
-            RaiseCanExecuteChanged();
         }
     }
 
