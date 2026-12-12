@@ -1,259 +1,302 @@
-<Window xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:vm="using:Patlite.Avalonia.ViewModels"
-        xmlns:local="using:Patlite.Avalonia.Converters"
-        xmlns:pns="using:Patlite.lib"
-        xmlns:behaviors="using:Patlite.Avalonia.Behaviors"
-        mc:Ignorable="d"
-        d:DesignWidth="300"
-        d:DesignHeight="520"
-        x:Class="Patlite.Avalonia.MainWindow"
-        x:DataType="vm:MainViewModel"
-        x:CompileBindings="True"
-        Title="Patlite Controller"
-        Icon="avares://Patlite.Avalonia/Assets/logo.png"
-        Width="300"
-        Height="520"
-        MinWidth="280"
-        MinHeight="500"
-        RequestedThemeVariant="Light"
-        FontSize="12">
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="using:Patlite.Avalonia.Converters" xmlns:behaviors="using:Patlite.Avalonia.Behaviors" RequestedThemeVariant="Dark" x:Class="Patlite.Avalonia.MainWindow" Title="PATLITE Controller" Icon="avares://Patlite.Avalonia/Assets/icon.png" SizeToContent="WidthAndHeight" Background="#252627" Foreground="#F4F2ED" FontSize="12">
   <Window.Resources>
-    <local:La6ColourToBrushConverter x:Key="ColourBrush" />
-    <local:FlashToBoolConverter x:Key="IsFlashing" />
-
-    <DataTemplate x:Key="ColourItemTemplate" x:DataType="pns:La6Colour">
-      <StackPanel Orientation="Horizontal" Margin="0,1">
-        <Ellipse Width="10" Height="10" StrokeThickness="0.5" Stroke="Black"
-                 VerticalAlignment="Center"
-                 Fill="{Binding Converter={StaticResource ColourBrush}}" />
-        <TextBlock Margin="4,0,0,0" Text="{Binding}" VerticalAlignment="Center" />
-      </StackPanel>
-    </DataTemplate>
+    <local:La6ColourToBrushConverter x:Key="ColourBrush"/>
   </Window.Resources>
-
   <Window.Styles>
-    <Style Selector="TextBlock.label">
-      <Setter Property="VerticalAlignment" Value="Center" />
-      <Setter Property="Margin" Value="0,0,4,0" />
-      <Setter Property="FontWeight" Value="SemiBold" />
-    </Style>
-    <Style Selector="TextBlock.fieldLabel">
-      <Setter Property="FontSize" Value="10" />
-      <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Margin" Value="0" />
-    </Style>
-    <Style Selector="TextBox">
-      <Setter Property="MinHeight" Value="22" />
-      <Setter Property="Padding" Value="2,1" />
-      <Setter Property="CornerRadius" Value="0" />
+    <Style Selector="Button">
+      <Setter Property="MinHeight" Value="24"/>
+      <Setter Property="Padding" Value="5,2"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
     </Style>
     <Style Selector="ComboBox">
-      <Setter Property="FontSize" Value="11" />
-      <Setter Property="MinHeight" Value="22" />
-      <Setter Property="Padding" Value="2,1" />
-      <Setter Property="CornerRadius" Value="0" />
-      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="MinHeight" Value="24"/>
+      <Setter Property="Padding" Value="4,1"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
     </Style>
-    <Style Selector="ComboBoxItem">
-      <Setter Property="FontSize" Value="11" />
-      <Setter Property="MinHeight" Value="22" />
-      <Setter Property="Padding" Value="2,1" />
-    </Style>
-    <Style Selector="Button">
-      <Setter Property="FontSize" Value="11" />
-      <Setter Property="MinHeight" Value="22" />
-      <Setter Property="Padding" Value="4,1" />
-      <Setter Property="CornerRadius" Value="0" />
-      <Setter Property="HorizontalContentAlignment" Value="Center" />
-      <Setter Property="VerticalContentAlignment" Value="Center" />
-    </Style>
-    <Style Selector="ListBoxItem">
-      <Setter Property="MinHeight" Value="0" />
-      <Setter Property="Padding" Value="2,0" />
-    </Style>
-    <Style Selector="Ellipse.tierIndicator">
-      <Setter Property="Width" Value="20" />
-      <Setter Property="Height" Value="20" />
-      <Setter Property="StrokeThickness" Value="0.5" />
-      <Setter Property="Stroke" Value="Black" />
-      <Setter Property="Margin" Value="0" />
-      <Setter Property="Opacity" Value="1" />
-    </Style>
-    <Style Selector="Ellipse.tierIndicator.flashing">
-      <Style.Animations>
-        <Animation Duration="0:0:0.35" IterationCount="Infinite" PlaybackDirection="Alternate">
-          <KeyFrame Cue="0%">
-            <Setter Property="Opacity" Value="1" />
-          </KeyFrame>
-          <KeyFrame Cue="100%">
-            <Setter Property="Opacity" Value="0.25" />
-          </KeyFrame>
-        </Animation>
-      </Style.Animations>
+    <Style Selector="TextBox">
+      <Setter Property="MinHeight" Value="26"/>
     </Style>
   </Window.Styles>
-
-  <Grid RowDefinitions="Auto,10,Auto,10,*,10,Auto" Margin="12" Grid.IsSharedSizeScope="True">
-    <StackPanel Grid.Row="0" Spacing="8">
-      <Grid HorizontalAlignment="Left">
+  <StackPanel x:Name="Shell" Width="352">
+    <StackPanel Margin="9">
+      <Grid>
         <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="Auto" SharedSizeGroup="TierLabel" />
-          <ColumnDefinition Width="92" />
-          <ColumnDefinition Width="24" />
-          <ColumnDefinition Width="4" />
-          <ColumnDefinition Width="96" />
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
-        <StackPanel Grid.Column="0" Grid.ColumnSpan="3" Spacing="2" HorizontalAlignment="Left">
-          <TextBlock Text="IP:" Classes="fieldLabel" />
-          <!-- Sized for 16 digits at the controller's 12px text size. -->
-          <TextBox Width="130"
-                   Text="{Binding Ip, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-        </StackPanel>
-        <StackPanel Grid.Column="4" Spacing="2" HorizontalAlignment="Left">
-          <TextBlock Text="Port:" Classes="fieldLabel" />
-          <TextBox Width="50" Text="{Binding Port, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-        </StackPanel>
+        <TextBlock Text="PATLITE Controller" VerticalAlignment="Center" FontSize="18" FontWeight="Bold"/>
+        <Button Content="Settings" Grid.Column="1" Click="OpenSettings"/>
       </Grid>
-
-      <Grid HorizontalAlignment="Left">
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="Auto" SharedSizeGroup="TierLabel" />
-          <ColumnDefinition Width="92" />
-          <ColumnDefinition Width="24" />
-          <ColumnDefinition Width="4" />
-          <ColumnDefinition Width="96" />
-        </Grid.ColumnDefinitions>
-        <StackPanel Grid.Column="0" Grid.ColumnSpan="3" Spacing="3" HorizontalAlignment="Left">
-          <TextBlock Text="Flash:" Classes="fieldLabel" />
-          <ComboBox Width="92" ItemsSource="{Binding FlashValues}"
-                    SelectedItem="{Binding Flash, Mode=TwoWay}" />
-          <StackPanel Orientation="Horizontal">
-            <TextBlock Text="Current:" Classes="label" FontSize="10" />
-            <TextBlock FontSize="11" Text="{Binding AppliedFlash}" VerticalAlignment="Center" />
+      <StackPanel Orientation="Horizontal" Margin="0,6">
+        <Button x:Name="EditorTab" Content="Tower Editor" Click="OpenEditor"/>
+        <Button x:Name="ConsoleTab" Content="Preset Console" Click="OpenConsole" Margin="4,0,0,0"/>
+      </StackPanel>
+      <StackPanel x:Name="Editor">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="71"/>
+            <ColumnDefinition Width="39"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="67"/>
+          </Grid.ColumnDefinitions>
+          <Image Width="71" Height="17" Source="avares://Patlite.Avalonia/Assets/Tower/cap.png" Stretch="Fill"/>
+          <TextBlock Text="Tier" VerticalAlignment="Center" Grid.Column="1"/>
+          <TextBlock Text="Colour" VerticalAlignment="Center" Grid.Column="2"/>
+          <TextBlock Text="Last sent" VerticalAlignment="Center" Grid.Column="3"/>
+        </Grid>
+        <Border x:Name="Row1" Height="34" BorderThickness="1" BorderBrush="Transparent">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="71"/>
+              <ColumnDefinition Width="39"/>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="67"/>
+            </Grid.ColumnDefinitions>
+            <Button Tag="1" Click="LensClick" AutomationProperties.Name="Select tier 1" Background="Transparent" Padding="0" BorderThickness="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+              <Grid Background="{Binding Tier1, Converter={StaticResource ColourBrush}}">
+                <Image Source="avares://Patlite.Avalonia/Assets/Tower/lens.png" Stretch="Fill"/>
+              </Grid>
+            </Button>
+            <TextBlock Text="Tier 1" VerticalAlignment="Center" Grid.Column="1" Margin="3,0,0,0"/>
+            <ComboBox ItemsSource="{Binding La6Colours}" SelectedItem="{Binding Tier1, Mode=TwoWay}" AutomationProperties.Name="Tier1" Grid.Column="2" x:Name="Colour1" Tag="1" GotFocus="ColourFocused"/>
+            <TextBlock Text="{Binding AppliedTier1}" VerticalAlignment="Center" Grid.Column="3" Margin="5,0,0,0"/>
+          </Grid>
+        </Border>
+        <Border x:Name="Row2" Height="34" BorderThickness="1" BorderBrush="Transparent">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="71"/>
+              <ColumnDefinition Width="39"/>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="67"/>
+            </Grid.ColumnDefinitions>
+            <Button Tag="2" Click="LensClick" AutomationProperties.Name="Select tier 2" Background="Transparent" Padding="0" BorderThickness="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+              <Grid Background="{Binding Tier2, Converter={StaticResource ColourBrush}}">
+                <Image Source="avares://Patlite.Avalonia/Assets/Tower/lens.png" Stretch="Fill"/>
+              </Grid>
+            </Button>
+            <TextBlock Text="Tier 2" VerticalAlignment="Center" Grid.Column="1" Margin="3,0,0,0"/>
+            <ComboBox ItemsSource="{Binding La6Colours}" SelectedItem="{Binding Tier2, Mode=TwoWay}" AutomationProperties.Name="Tier2" Grid.Column="2" x:Name="Colour2" Tag="2" GotFocus="ColourFocused"/>
+            <TextBlock Text="{Binding AppliedTier2}" VerticalAlignment="Center" Grid.Column="3" Margin="5,0,0,0"/>
+          </Grid>
+        </Border>
+        <Border x:Name="Row3" Height="34" BorderThickness="1" BorderBrush="Transparent">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="71"/>
+              <ColumnDefinition Width="39"/>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="67"/>
+            </Grid.ColumnDefinitions>
+            <Button Tag="3" Click="LensClick" AutomationProperties.Name="Select tier 3" Background="Transparent" Padding="0" BorderThickness="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+              <Grid Background="{Binding Tier3, Converter={StaticResource ColourBrush}}">
+                <Image Source="avares://Patlite.Avalonia/Assets/Tower/lens.png" Stretch="Fill"/>
+              </Grid>
+            </Button>
+            <TextBlock Text="Tier 3" VerticalAlignment="Center" Grid.Column="1" Margin="3,0,0,0"/>
+            <ComboBox ItemsSource="{Binding La6Colours}" SelectedItem="{Binding Tier3, Mode=TwoWay}" AutomationProperties.Name="Tier3" Grid.Column="2" x:Name="Colour3" Tag="3" GotFocus="ColourFocused"/>
+            <TextBlock Text="{Binding AppliedTier3}" VerticalAlignment="Center" Grid.Column="3" Margin="5,0,0,0"/>
+          </Grid>
+        </Border>
+        <Border x:Name="Row4" Height="34" BorderThickness="1" BorderBrush="Transparent">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="71"/>
+              <ColumnDefinition Width="39"/>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="67"/>
+            </Grid.ColumnDefinitions>
+            <Button Tag="4" Click="LensClick" AutomationProperties.Name="Select tier 4" Background="Transparent" Padding="0" BorderThickness="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+              <Grid Background="{Binding Tier4, Converter={StaticResource ColourBrush}}">
+                <Image Source="avares://Patlite.Avalonia/Assets/Tower/lens.png" Stretch="Fill"/>
+              </Grid>
+            </Button>
+            <TextBlock Text="Tier 4" VerticalAlignment="Center" Grid.Column="1" Margin="3,0,0,0"/>
+            <ComboBox ItemsSource="{Binding La6Colours}" SelectedItem="{Binding Tier4, Mode=TwoWay}" AutomationProperties.Name="Tier4" Grid.Column="2" x:Name="Colour4" Tag="4" GotFocus="ColourFocused"/>
+            <TextBlock Text="{Binding AppliedTier4}" VerticalAlignment="Center" Grid.Column="3" Margin="5,0,0,0"/>
+          </Grid>
+        </Border>
+        <Border x:Name="Row5" Height="34" BorderThickness="1" BorderBrush="Transparent">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="71"/>
+              <ColumnDefinition Width="39"/>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="67"/>
+            </Grid.ColumnDefinitions>
+            <Button Tag="5" Click="LensClick" AutomationProperties.Name="Select tier 5" Background="Transparent" Padding="0" BorderThickness="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+              <Grid Background="{Binding Tier5, Converter={StaticResource ColourBrush}}">
+                <Image Source="avares://Patlite.Avalonia/Assets/Tower/lens.png" Stretch="Fill"/>
+              </Grid>
+            </Button>
+            <TextBlock Text="Tier 5" VerticalAlignment="Center" Grid.Column="1" Margin="3,0,0,0"/>
+            <ComboBox ItemsSource="{Binding La6Colours}" SelectedItem="{Binding Tier5, Mode=TwoWay}" AutomationProperties.Name="Tier5" Grid.Column="2" x:Name="Colour5" Tag="5" GotFocus="ColourFocused"/>
+            <TextBlock Text="{Binding AppliedTier5}" VerticalAlignment="Center" Grid.Column="3" Margin="5,0,0,0"/>
+          </Grid>
+        </Border>
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="71"/>
+            <ColumnDefinition Width="*"/>
+          </Grid.ColumnDefinitions>
+          <Image Source="avares://Patlite.Avalonia/Assets/Tower/base.png" Width="71" Height="25" Stretch="Fill"/>
+          <StackPanel Grid.Column="1">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="53"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+              </Grid.ColumnDefinitions>
+              <TextBlock Text="Flash" VerticalAlignment="Center" Margin="0,0,3,0"/>
+              <ComboBox ItemsSource="{Binding FlashValues}" SelectedItem="{Binding Flash, Mode=TwoWay}" AutomationProperties.Name="Flash" Grid.Column="1"/>
+              <TextBlock Text="Buzzer" VerticalAlignment="Center" Grid.Column="2" Margin="6,0,3,0"/>
+              <ComboBox ItemsSource="{Binding BuzzerValues}" SelectedItem="{Binding Buzzer, Mode=TwoWay}" AutomationProperties.Name="Buzzer" Grid.Column="3"/>
+            </Grid>
           </StackPanel>
+        </Grid>
+        <StackPanel Orientation="Horizontal" Margin="0,6,0,2">
+          <Button Content="{Binding Presets[0].Name}" Command="{Binding ApplyAndSendPresetCommand}" CommandParameter="{Binding Presets[0]}" Margin="1,0"/>
+          <Button Content="{Binding Presets[1].Name}" Command="{Binding ApplyAndSendPresetCommand}" CommandParameter="{Binding Presets[1]}" Margin="1,0"/>
+          <Button Content="{Binding Presets[2].Name}" Command="{Binding ApplyAndSendPresetCommand}" CommandParameter="{Binding Presets[2]}" Margin="1,0"/>
+          <Button Content="{Binding Presets[3].Name}" Command="{Binding ApplyAndSendPresetCommand}" CommandParameter="{Binding Presets[3]}" Margin="1,0"/>
+          <Button Content="{Binding Presets[4].Name}" Command="{Binding ApplyAndSendPresetCommand}" CommandParameter="{Binding Presets[4]}" Margin="1,0"/>
         </StackPanel>
-        <StackPanel Grid.Column="4" Spacing="3" HorizontalAlignment="Left">
-          <TextBlock Text="Buzzer:" Classes="fieldLabel" />
-          <ComboBox Width="96" ItemsSource="{Binding BuzzerValues}"
-                    SelectedItem="{Binding Buzzer, Mode=TwoWay}" />
-          <StackPanel Orientation="Horizontal">
-            <TextBlock Text="Current:" Classes="label" FontSize="10" />
-            <TextBlock FontSize="11" Text="{Binding AppliedBuzzer}" VerticalAlignment="Center" />
+        <Border BorderBrush="#555555" BorderThickness="0,1" Padding="0,4" Margin="0,3">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto"/>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="Teams" VerticalAlignment="Center" FontWeight="Bold" Margin="0,0,6,0"/>
+            <TextBlock Text="{Binding Teams.Status}" VerticalAlignment="Center" Grid.Column="1" TextWrapping="Wrap"/>
+            <Button Content="Sign in" Grid.Column="2" Command="{Binding Teams.ConnectCommand}" IsVisible="{Binding !Teams.IsActive}"/>
+            <Button Content="{Binding Teams.StopLabel}" Grid.Column="2" Command="{Binding Teams.StopCommand}" IsVisible="{Binding Teams.IsActive}"/>
+          </Grid>
+        </Border>
+      </StackPanel>
+      <StackPanel x:Name="ConsolePage" IsVisible="False">
+        <Border BorderBrush="#555555" BorderThickness="0,1" Padding="0,4" Margin="0,3">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto"/>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="Teams" VerticalAlignment="Center" FontWeight="Bold" Margin="0,0,6,0"/>
+            <TextBlock Text="{Binding Teams.Status}" VerticalAlignment="Center" Grid.Column="1" TextWrapping="Wrap"/>
+            <Button Content="Sign in" Grid.Column="2" Command="{Binding Teams.ConnectCommand}" IsVisible="{Binding !Teams.IsActive}"/>
+            <Button Content="{Binding Teams.StopLabel}" Grid.Column="2" Command="{Binding Teams.StopCommand}" IsVisible="{Binding Teams.IsActive}"/>
+          </Grid>
+        </Border>
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition/>
+            <ColumnDefinition/>
+          </Grid.ColumnDefinitions>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+          </Grid.RowDefinitions>
+          <Button Grid.Column="0" Grid.Row="0" Command="{Binding ApplyAndSendPresetCommand}" CommandParameter="{Binding Presets[0]}" Background="#F0DCA2" Foreground="#171717" FontWeight="Bold" Height="60" Margin="2">
+            <StackPanel HorizontalAlignment="Center">
+              <TextBlock Text="{Binding Presets[0].Name}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+              <Border Width="14" Height="4" Margin="0,1,0,0" Background="{Binding Presets[0].Tier1, Converter={StaticResource ColourBrush}}"/>
+              <Border Width="14" Height="4" Margin="0,1,0,0" Background="{Binding Presets[0].Tier2, Converter={StaticResource ColourBrush}}"/>
+              <Border Width="14" Height="4" Margin="0,1,0,0" Background="{Binding Presets[0].Tier3, Converter={StaticResource ColourBrush}}"/>
+              <Border Width="14" Height="4" Margin="0,1,0,0" Background="{Binding Presets[0].Tier4, Converter={StaticResource ColourBrush}}"/>
+              <Border Width="14" Height="4" Margin="0,1,0,0" Background="{Binding Presets[0].Tier5, Converter={StaticResource ColourBrush}}"/>
+            </StackPanel>
+          </Button>
+          <Button Grid.Column="1" Grid.Row="0" Command="{Binding ApplyAndSendPresetCommand}" CommandParameter="{Binding Presets[1]}" Background="#FFBF28" Foreground="#171717" FontWeight="Bold" Height="60" Margin="2">
+            <StackPanel HorizontalAlignment="Center">
+              <TextBlock Text="{Binding Presets[1].Name}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+              <Border Width="14" Height="4" Margin="0,1,0,0" Background="{Binding Presets[1].Tier1, Converter={StaticResource ColourBrush}}"/>
+              <Border Width="14" Height="4" Margin="0,1,0,0" Background="{Binding Presets[1].Tier2, Converter={StaticResource ColourBrush}}"/>
+              <Border Width="14" Height="4" Margin="0,1,0,0" Background="{Binding Presets[1].Tier3, Converter={StaticResource ColourBrush}}"/>
+              <Border Width="14" Height="4" Margin="0,1,0,0" Background="{Binding Presets[1].Tier4, Converter={StaticResource ColourBrush}}"/>
+              <Border Width="14" Height="4" Margin="0,1,0,0" Background="{Binding Presets[1].Tier5, Converter={StaticResource ColourBrush}}"/>
+            </StackPanel>
+          </Button>
+          <Button Grid.Column="0" Grid.Row="1" Command="{Binding ApplyAndSendPresetCommand}" CommandParameter="{Binding Presets[2]}" Background="#FF8273" Foreground="#171717" FontWeight="Bold" Height="60" Margin="2">
+            <StackPanel HorizontalAlignment="Center">
+              <TextBlock Text="{Binding Presets[2].Name}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+              <Border Width="14" Height="4" Margin="0,1,0,0" Background="{Binding Presets[2].Tier1, Converter={StaticResource ColourBrush}}"/>
+              <Border Width="14" Height="4" Margin="0,1,0,0" Background="{Binding Presets[2].Tier2, Converter={StaticResource ColourBrush}}"/>
+              <Border Width="14" Height="4" Margin="0,1,0,0" Background="{Binding Presets[2].Tier3, Converter={StaticResource ColourBrush}}"/>
+              <Border Width="14" Height="4" Margin="0,1,0,0" Background="{Binding Presets[2].Tier4, Converter={StaticResource ColourBrush}}"/>
+              <Border Width="14" Height="4" Margin="0,1,0,0" Background="{Binding Presets[2].Tier5, Converter={StaticResource ColourBrush}}"/>
+            </StackPanel>
+          </Button>
+          <Button Grid.Column="1" Grid.Row="1" Command="{Binding ApplyAndSendPresetCommand}" CommandParameter="{Binding Presets[3]}" Background="#86E76F" Foreground="#171717" FontWeight="Bold" Height="60" Margin="2">
+            <StackPanel HorizontalAlignment="Center">
+              <TextBlock Text="{Binding Presets[3].Name}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+              <Border Width="14" Height="4" Margin="0,1,0,0" Background="{Binding Presets[3].Tier1, Converter={StaticResource ColourBrush}}"/>
+              <Border Width="14" Height="4" Margin="0,1,0,0" Background="{Binding Presets[3].Tier2, Converter={StaticResource ColourBrush}}"/>
+              <Border Width="14" Height="4" Margin="0,1,0,0" Background="{Binding Presets[3].Tier3, Converter={StaticResource ColourBrush}}"/>
+              <Border Width="14" Height="4" Margin="0,1,0,0" Background="{Binding Presets[3].Tier4, Converter={StaticResource ColourBrush}}"/>
+              <Border Width="14" Height="4" Margin="0,1,0,0" Background="{Binding Presets[3].Tier5, Converter={StaticResource ColourBrush}}"/>
+            </StackPanel>
+          </Button>
+          <Button Grid.Column="0" Grid.Row="2" Command="{Binding ApplyAndSendPresetCommand}" CommandParameter="{Binding Presets[4]}" Background="#FF4642" Foreground="#171717" FontWeight="Bold" Height="60" Margin="2">
+            <StackPanel HorizontalAlignment="Center">
+              <TextBlock Text="{Binding Presets[4].Name}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+              <Border Width="14" Height="4" Margin="0,1,0,0" Background="{Binding Presets[4].Tier1, Converter={StaticResource ColourBrush}}"/>
+              <Border Width="14" Height="4" Margin="0,1,0,0" Background="{Binding Presets[4].Tier2, Converter={StaticResource ColourBrush}}"/>
+              <Border Width="14" Height="4" Margin="0,1,0,0" Background="{Binding Presets[4].Tier3, Converter={StaticResource ColourBrush}}"/>
+              <Border Width="14" Height="4" Margin="0,1,0,0" Background="{Binding Presets[4].Tier4, Converter={StaticResource ColourBrush}}"/>
+              <Border Width="14" Height="4" Margin="0,1,0,0" Background="{Binding Presets[4].Tier5, Converter={StaticResource ColourBrush}}"/>
+            </StackPanel>
+          </Button>
+          <Button Content="Custom" Grid.Column="1" Grid.Row="2" Click="OpenEditor" Height="60" Margin="2"/>
+        </Grid>
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="53"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+          </Grid.ColumnDefinitions>
+          <TextBlock Text="Flash" VerticalAlignment="Center" Margin="0,0,3,0"/>
+          <ComboBox ItemsSource="{Binding FlashValues}" SelectedItem="{Binding Flash, Mode=TwoWay}" AutomationProperties.Name="Flash" Grid.Column="1"/>
+          <TextBlock Text="Buzzer" VerticalAlignment="Center" Grid.Column="2" Margin="6,0,3,0"/>
+          <ComboBox ItemsSource="{Binding BuzzerValues}" SelectedItem="{Binding Buzzer, Mode=TwoWay}" AutomationProperties.Name="Buzzer" Grid.Column="3"/>
+        </Grid>
+      </StackPanel>
+      <StackPanel x:Name="SettingsPage" IsVisible="False">
+        <TextBlock Text="IP address" VerticalAlignment="Center" Margin="0,6,0,2"/>
+        <TextBox Text="{Binding Ip, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="IP address"/>
+        <TextBlock Text="Port" VerticalAlignment="Center" Margin="0,6,0,2"/>
+        <TextBox Text="{Binding Port, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Port"/>
+        <TextBlock Text="Application (client) ID" VerticalAlignment="Center" Margin="0,6,0,2"/>
+        <TextBox Text="{Binding Teams.ClientId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Application (client) ID" IsEnabled="{Binding !Teams.IsActive}"/>
+        <TextBlock Text="Directory (tenant) ID" VerticalAlignment="Center" Margin="0,6,0,2"/>
+        <TextBox Text="{Binding Teams.TenantId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Directory (tenant) ID" IsEnabled="{Binding !Teams.IsActive}"/>
+        <TextBlock Text="{Binding Teams.StorageMessage}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+        <Button Content="Done" Click="CloseSettings" Margin="0,8,0,0"/>
+      </StackPanel>
+      <StackPanel x:Name="Actions">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <TextBlock Text="{Binding IsBusy, StringFormat='Busy: {0}'}" VerticalAlignment="Center"/>
+          <Button Content="Off" Grid.Column="1" Command="{Binding OffCommand}" Margin="0,0,4,0"/>
+          <Button Content="Send" Grid.Column="2" Command="{Binding SendCommand}" Background="#FFC043" Foreground="Black" FontWeight="Bold"/>
+        </Grid>
+        <Expander Header="Activity log" Margin="0,5,0,0">
+          <StackPanel>
+            <TextBlock Text="{Binding AppliedFlash, StringFormat='Last sent flash: {0}'}" VerticalAlignment="Center"/>
+            <TextBlock Text="{Binding AppliedBuzzer, StringFormat='Last sent buzzer: {0}'}" VerticalAlignment="Center"/>
+            <ListBox x:Name="LogList" Height="80" ItemsSource="{Binding LogLines}" behaviors:AutoScrollToEnd.IsEnabled="True"/>
           </StackPanel>
-        </StackPanel>
-      </Grid>
-
-      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-        <Button Content="Teams…" AutomationProperties.Name="Microsoft Teams settings">
-          <Button.Flyout>
-            <Flyout Placement="BottomEdgeAlignedLeft">
-              <StackPanel Width="256" Spacing="6">
-                <TextBlock Text="Microsoft Teams" FontWeight="SemiBold" />
-                <TextBlock Text="Application (client) ID" Classes="fieldLabel" />
-                <TextBox AutomationProperties.Name="Application (client) ID"
-                         Text="{Binding Teams.ClientId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                         IsEnabled="{Binding !Teams.IsActive}" />
-                <TextBlock Text="Directory (tenant) ID" Classes="fieldLabel" />
-                <TextBox AutomationProperties.Name="Directory (tenant) ID"
-                         Text="{Binding Teams.TenantId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                         IsEnabled="{Binding !Teams.IsActive}" />
-                <TextBlock Text="{Binding Teams.Status}" TextWrapping="Wrap" />
-                <TextBlock Text="{Binding Teams.StorageMessage}" TextWrapping="Wrap" Foreground="DimGray" />
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                  <Button Content="Sign in with Microsoft…" Command="{Binding Teams.ConnectCommand}"
-                          IsVisible="{Binding !Teams.IsActive}" />
-                  <Button Content="{Binding Teams.StopLabel}" Command="{Binding Teams.StopCommand}"
-                          IsVisible="{Binding Teams.IsActive}" />
-                </StackPanel>
-              </StackPanel>
-            </Flyout>
-          </Button.Flyout>
-        </Button>
-        <TextBlock Grid.Column="1" Text="{Binding Teams.Status}" VerticalAlignment="Center"
-                   TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Teams.Status}" />
-      </Grid>
+        </Expander>
+      </StackPanel>
     </StackPanel>
-
-    <Grid Grid.Row="2" RowDefinitions="Auto,Auto,Auto,Auto,Auto" HorizontalAlignment="Left">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="Auto" SharedSizeGroup="TierLabel" />
-        <ColumnDefinition Width="92" />
-        <ColumnDefinition Width="24" />
-        <ColumnDefinition Width="4" />
-        <ColumnDefinition Width="96" />
-      </Grid.ColumnDefinitions>
-      <TextBlock Grid.Row="0" Grid.Column="0" Text="Tier 1" Classes="label" />
-      <ComboBox Grid.Row="0" Grid.Column="1" Width="92" Margin="0,3"
-                ItemsSource="{Binding La6Colours}" ItemTemplate="{StaticResource ColourItemTemplate}"
-                SelectedItem="{Binding Tier1, Mode=TwoWay}" />
-      <Ellipse Grid.Row="0" Grid.Column="2" Classes="tierIndicator"
-               Classes.flashing="{Binding AppliedFlash, Converter={StaticResource IsFlashing}}"
-               Fill="{Binding AppliedTier1, Converter={StaticResource ColourBrush}}" />
-
-      <TextBlock Grid.Row="1" Grid.Column="0" Text="Tier 2" Classes="label" />
-      <ComboBox Grid.Row="1" Grid.Column="1" Width="92" Margin="0,3"
-                ItemsSource="{Binding La6Colours}" ItemTemplate="{StaticResource ColourItemTemplate}"
-                SelectedItem="{Binding Tier2, Mode=TwoWay}" />
-      <Ellipse Grid.Row="1" Grid.Column="2" Classes="tierIndicator"
-               Classes.flashing="{Binding AppliedFlash, Converter={StaticResource IsFlashing}}"
-               Fill="{Binding AppliedTier2, Converter={StaticResource ColourBrush}}" />
-
-      <TextBlock Grid.Row="2" Grid.Column="0" Text="Tier 3" Classes="label" />
-      <ComboBox Grid.Row="2" Grid.Column="1" Width="92" Margin="0,3"
-                ItemsSource="{Binding La6Colours}" ItemTemplate="{StaticResource ColourItemTemplate}"
-                SelectedItem="{Binding Tier3, Mode=TwoWay}" />
-      <Ellipse Grid.Row="2" Grid.Column="2" Classes="tierIndicator"
-               Classes.flashing="{Binding AppliedFlash, Converter={StaticResource IsFlashing}}"
-               Fill="{Binding AppliedTier3, Converter={StaticResource ColourBrush}}" />
-
-      <TextBlock Grid.Row="3" Grid.Column="0" Text="Tier 4" Classes="label" />
-      <ComboBox Grid.Row="3" Grid.Column="1" Width="92" Margin="0,3"
-                ItemsSource="{Binding La6Colours}" ItemTemplate="{StaticResource ColourItemTemplate}"
-                SelectedItem="{Binding Tier4, Mode=TwoWay}" />
-      <Ellipse Grid.Row="3" Grid.Column="2" Classes="tierIndicator"
-               Classes.flashing="{Binding AppliedFlash, Converter={StaticResource IsFlashing}}"
-               Fill="{Binding AppliedTier4, Converter={StaticResource ColourBrush}}" />
-
-      <TextBlock Grid.Row="4" Grid.Column="0" Text="Tier 5" Classes="label" />
-      <ComboBox Grid.Row="4" Grid.Column="1" Width="92" Margin="0,3"
-                ItemsSource="{Binding La6Colours}" ItemTemplate="{StaticResource ColourItemTemplate}"
-                SelectedItem="{Binding Tier5, Mode=TwoWay}" />
-      <Ellipse Grid.Row="4" Grid.Column="2" Classes="tierIndicator"
-               Classes.flashing="{Binding AppliedFlash, Converter={StaticResource IsFlashing}}"
-               Fill="{Binding AppliedTier5, Converter={StaticResource ColourBrush}}" />
-
-      <ItemsControl Grid.Row="0" Grid.Column="4" Grid.RowSpan="5" ItemsSource="{Binding Presets}">
-        <ItemsControl.ItemsPanel>
-          <ItemsPanelTemplate>
-            <UniformGrid Columns="1" />
-          </ItemsPanelTemplate>
-        </ItemsControl.ItemsPanel>
-        <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="pns:LightPreset">
-            <Button Content="{Binding Name}" Margin="0,3" HorizontalAlignment="Stretch"
-                    Command="{Binding $parent[Window].DataContext.ApplyAndSendPresetCommand}"
-                    CommandParameter="{Binding}" />
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
-    </Grid>
-
-    <Border Grid.Row="4" CornerRadius="6" BorderBrush="#DDD" BorderThickness="1" Padding="8">
-      <ListBox x:Name="LogList" ItemsSource="{Binding LogLines}" BorderThickness="0"
-               behaviors:AutoScrollToEnd.IsEnabled="True"
-               Background="#111" Foreground="#DDD" />
-    </Border>
-
-    <Grid Grid.Row="6" ColumnDefinitions="Auto,*,60,8,60">
-      <TextBlock Grid.Column="0" VerticalAlignment="Center"
-                 Text="{Binding IsBusy, StringFormat='Busy: {0}'}" />
-      <Button Grid.Column="2" Content="Off" HorizontalAlignment="Stretch" Command="{Binding OffCommand}"
-              IsEnabled="{Binding !IsBusy}" />
-      <Button Grid.Column="4" Content="Send" HorizontalAlignment="Stretch" Command="{Binding SendCommand}"
-              IsEnabled="{Binding !IsBusy}" />
-    </Grid>
-  </Grid>
+  </StackPanel>
 </Window>

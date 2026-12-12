@@ -13,8 +13,8 @@ You will need to setup the Patlite to accept UDP.
   Avalonia controller's protocol, presets, and selected/last-sent state behavior.
   See [build, run, and test instructions](Patlite.Swift/README.md).
 
-The Avalonia app uses a compact 300-pixel-wide window with the WPF controller's
-controls: connection settings, flash/buzzer controls and current values at the top,
+The Avalonia app uses a 400-pixel-wide window matching the WPF controller. The Controller tab has
+flash and buzzer controls with their current values at the top,
 five narrow colour selectors with applied-state indicators and preset buttons
 aligned beside them, a scrolling log, and busy status with Off/Send buttons at the bottom.
 Colour selectors include swatches, and the indicators blink
@@ -46,8 +46,8 @@ may require an administrator to approve it. Use the
 [desktop app registration guide](https://learn.microsoft.com/en-us/entra/identity-platform/scenario-desktop-app-configuration)
 for the Entra screens.
 
-Enter the Patlite IP and UDP port. Open **Teams…** in either controller and
-enter the registration's **Application (client) ID** and **Directory (tenant)
+In Avalonia, open **Settings** for the Patlite IP, UDP port, and Teams IDs.
+In WPF, enter the IP and port on the main screen and open **Teams…**. Enter the registration's **Application (client) ID** and **Directory (tenant)
 ID**. Patlite saves each valid ID locally as you enter it, even if you skip
 sign-in. Select **Sign in with Microsoft…** and choose the same work or school
 account you use in Teams. Patlite checks your presence through Microsoft Graph
@@ -64,13 +64,13 @@ every 15 seconds and sends a new pattern when the status changes.
 Automatic patterns turn off the other tiers, flash, and buzzer. If presence is
 unknown or Teams is temporarily unreachable, the last pattern stays in place.
 Manual commands still work and remain applied until the next Teams status
-change. Use **Teams… → Disconnect** to stop syncing. The app restores the
+change. Use **Disconnect** in Avalonia Settings or the WPF Teams menu to stop syncing. The app restores the
 connection on launch when the operating system's secure token cache is
 available. Otherwise, sign in again after restarting the app.
 
 ## Packaging Avalonia
 
-The app icons come from `Patlite.Avalonia/Assets/logo.png`. The original PNG is embedded
+The app icons come from `Patlite.Avalonia/Assets/icon.png`. The original PNG is embedded
 as the window icon, `Assets/patlite.ico` supplies the Windows executable icon, and
 `Assets/patlite.icns` supplies the macOS bundle icon. Linux launcher icons are
 provided in `Assets/Linux/hicolor` at sizes from 16 to 512 pixels.

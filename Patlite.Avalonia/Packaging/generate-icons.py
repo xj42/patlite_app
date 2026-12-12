@@ -11,10 +11,10 @@ def main():
     assets = project / "Assets"
     assets.mkdir(parents=True, exist_ok=True)
 
-    with Image.open(assets / "logo.png") as source:
+    with Image.open(assets / "icon.png") as source:
         logo = source.convert("RGBA")
         if logo.width != logo.height:
-            raise ValueError("logo.png must be square to preserve the artwork's proportions")
+            raise ValueError("icon.png must be square to preserve the artwork's proportions")
 
         sizes = (16, 24, 32, 48, 64, 128, 256)
         logo.resize((256, 256), Image.Resampling.LANCZOS).save(
