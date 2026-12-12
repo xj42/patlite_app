@@ -7,6 +7,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <ApplicationIcon>../Patlite.Avalonia/Assets/patlite.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
@@ -23,6 +24,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Patlite.lib\Patlite.lib.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="../Patlite.Avalonia/Assets/icon.png" Link="Assets/icon.png" />
+    <Resource Include="../Patlite.Avalonia/Assets/Tower/*.png" Link="Assets/Tower/%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

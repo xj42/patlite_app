@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Net;
 using System.Text.Json;
 using System.Windows.Input;
@@ -97,17 +98,18 @@ public sealed class TeamsViewModel : ViewModelBase
             return;
         }
 
-        if (preferences is null)
+        _controller.PropertyChanged -= OnControllerSettingChanged;
+        if (preferences is not null)
         {
-            return;
+            _savedPreferences = preferences;
+            Set(ref _clientId, preferences.ClientId == Guid.Empty ? "" : preferences.ClientId.ToString(), name: nameof(ClientId));
+            Set(ref _tenantId, preferences.TenantId == Guid.Empty ? "" : preferences.TenantId.ToString(), name: nameof(TenantId));
+            _controller.Ip = preferences.Ip;
+            _controller.Port = preferences.Port;
         }
+        _controller.PropertyChanged += OnControllerSettingChanged;
 
-        _savedPreferences = preferences;
-        Set(ref _clientId, preferences.ClientId == Guid.Empty ? "" : preferences.ClientId.ToString(), name: nameof(ClientId));
-        Set(ref _tenantId, preferences.TenantId == Guid.Empty ? "" : preferences.TenantId.ToString(), name: nameof(TenantId));
-        _controller.Ip = preferences.Ip;
-        _controller.Port = preferences.Port;
-        if (preferences.AccountId is not null && preferences.ClientId != Guid.Empty && preferences.TenantId != Guid.Empty)
+        if (preferences?.AccountId is not null && preferences.ClientId != Guid.Empty && preferences.TenantId != Guid.Empty)
         {
             await ConnectAsync(preferences, interactive: false);
         }
@@ -115,8 +117,15 @@ public sealed class TeamsViewModel : ViewModelBase
 
     public void Stop()
     {
+        _controller.PropertyChanged -= OnControllerSettingChanged;
         _closed = true;
         _activity?.Cancel();
+    }
+
+    private void OnControllerSettingChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(ControllerViewModel.Ip) or nameof(ControllerViewModel.Port))
+            Save(_savedPreferences ?? new TeamsPreferences(Guid.Empty, Guid.Empty));
     }
 
     private void SaveRegistration()
@@ -263,9 +272,7 @@ public sealed class TeamsViewModel : ViewModelBase
                 var endpoint = _controller.GetEndpoint();
                 var next = preferences with
                 {
-                    AccountId = session.IsPersistent ? session.Account.HomeAccountId.Identifier : null,
-                    Ip = endpoint?.ip ?? _savedPreferences?.Ip ?? preferences.Ip,
-                    Port = endpoint?.port.ToString() ?? _savedPreferences?.Port ?? preferences.Port
+                    AccountId = session.IsPersistent ? session.Account.HomeAccountId.Identifier : null
                 };
                 Save(next);
 
@@ -305,6 +312,7 @@ public sealed class TeamsViewModel : ViewModelBase
 
     private void Save(TeamsPreferences preferences)
     {
+        preferences = preferences with { Ip = _controller.Ip, Port = _controller.Port };
         if (preferences == _savedPreferences)
         {
             return;
@@ -317,7 +325,7 @@ public sealed class TeamsViewModel : ViewModelBase
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            StorageMessage = "Could not save Teams settings.";
+            StorageMessage = "Could not save settings.";
         }
     }
 }

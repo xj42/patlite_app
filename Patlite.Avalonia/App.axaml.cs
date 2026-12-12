@@ -49,7 +49,7 @@ public partial class App : Application
                 DataContext = vm
             };
             desktop.MainWindow.Opened += async (_, _) => await vm.Teams.RestoreAsync();
-            desktop.MainWindow.Closed += (_, _) => vm.Teams.Stop();
+            desktop.MainWindow.Closed += (_, _) => vm.Stop();
 
             desktop.Exit += (_, _) =>
             {

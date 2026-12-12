@@ -52,7 +52,7 @@ namespace Patlite
             loggerFactory.AddSerilog(Log.Logger, dispose: false);
             var mainWindow = HostInstance.Services.GetRequiredService<MainWindow>();
             mainWindow.Loaded += async (_, _) => await vm.Teams.RestoreAsync();
-            mainWindow.Closed += (_, _) => vm.Teams.Stop();
+            mainWindow.Closed += (_, _) => vm.Stop();
             mainWindow.Show();
 
             Serilog.Log.Information("UI logging initialized.");

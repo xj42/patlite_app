@@ -6,6 +6,8 @@ namespace Patlite.lib;
 
 public class ControllerViewModel : ViewModelBase
 {
+    private readonly SemaphoreSlim _sendGate = new(1, 1);
+    private CancellationTokenSource? _pendingPreset;
     private readonly ILogger _logger;
     private readonly IPNS _pns;
     private readonly IUiDispatcher _uiDispatcher;
@@ -33,9 +35,9 @@ public class ControllerViewModel : ViewModelBase
         _appliedFlash = Flash.Off;
         _appliedBuzzer = BuzzerPattern.Off;
 
-        SendCommand = new AsyncRelayCommand(SendAsync, _ => !IsBusy && IsEndpointValid());
-        OffCommand = new AsyncRelayCommand(OffAsync, _ => !IsBusy && IsEndpointValid());
-        ApplyAndSendPresetCommand = new AsyncRelayCommand(ApplyAndSendPresetAsync, _ => !IsBusy && IsEndpointValid());
+        SendCommand = new AsyncRelayCommand(SendAsync, _ => (!IsBusy || _pendingPreset != null) && IsEndpointValid());
+        OffCommand = new AsyncRelayCommand(OffAsync, _ => (!IsBusy || _pendingPreset != null) && IsEndpointValid());
+        ApplyAndSendPresetCommand = new AsyncRelayCommand(ApplyAndSendPresetAsync, _ => (!IsBusy || _pendingPreset != null) && IsEndpointValid());
 
         Presets.Add(LightPreset.From("Free", La6Colour.Green, La6Colour.Off, La6Colour.Off, La6Colour.Off, La6Colour.Off, Flash.Off, BuzzerPattern.Off));
         Presets.Add(LightPreset.From("Concentrating", La6Colour.Amber, La6Colour.Amber, La6Colour.Amber, La6Colour.White, La6Colour.White, Flash.Off, BuzzerPattern.Off));
@@ -63,6 +65,7 @@ public class ControllerViewModel : ViewModelBase
         {
             if (Set(ref _ip, value))
             {
+                CancelPendingPreset();
                 RaiseCanExecuteChanged();
             }
         }
@@ -76,6 +79,7 @@ public class ControllerViewModel : ViewModelBase
         {
             if (Set(ref _port, value))
             {
+                CancelPendingPreset();
                 RaiseCanExecuteChanged();
             }
         }
@@ -245,6 +249,7 @@ public class ControllerViewModel : ViewModelBase
 
     private async Task SendAsync(object? _)
     {
+        CancelPendingPreset();
         await TransmitAsync(GetEndpoint(), new PatlitePattern
         {
             Tier1 = Tier1,
@@ -259,6 +264,7 @@ public class ControllerViewModel : ViewModelBase
 
     private async Task OffAsync(object? _)
     {
+        CancelPendingPreset();
         await TransmitAsync(GetEndpoint(), new PatlitePattern(), "Off");
     }
 
@@ -269,7 +275,11 @@ public class ControllerViewModel : ViewModelBase
             return;
         }
 
-        await TransmitAsync(GetEndpoint(), new PatlitePattern
+        CancelPendingPreset();
+        using var pending = new CancellationTokenSource();
+        _pendingPreset = pending;
+        var endpoint = GetEndpoint();
+        var pattern = new PatlitePattern
         {
             Tier1 = preset.Tier1,
             Tier2 = preset.Tier2,
@@ -278,25 +288,63 @@ public class ControllerViewModel : ViewModelBase
             Tier5 = preset.Tier5,
             Flash = preset.Flash,
             Buzzer = preset.Buzzer
-        }, $"Preset '{preset.Name}'");
+        };
+        try
+        {
+            while (await TransmitAsync(endpoint, pattern, $"Preset '{preset.Name}'", pending.Token)
+                   == UdpSendResult.HostUnavailable)
+            {
+                _logger.LogInformation("Retrying preset '{Name}' in two seconds.", preset.Name);
+                await Task.Delay(TimeSpan.FromSeconds(2), pending.Token);
+            }
+        }
+        catch (OperationCanceledException) when (pending.IsCancellationRequested)
+        {
+            // A newer command, endpoint edit, or window close superseded this preset.
+        }
+        finally
+        {
+            if (ReferenceEquals(_pendingPreset, pending))
+                _pendingPreset = null;
+        }
     }
 
-    internal Task<bool> SendTeamsAsync(PatliteConfig endpoint, string status, La6Colour colour,
-        CancellationToken cancellationToken) => TransmitAsync(endpoint,
-            new PatlitePattern { Tier1 = colour }, $"Teams {status}", cancellationToken);
+    private void CancelPendingPreset()
+    {
+        var pending = _pendingPreset;
+        _pendingPreset = null;
+        pending?.Cancel();
+    }
 
-    private async Task<bool> TransmitAsync(PatliteConfig? endpoint, PatlitePattern pattern, string description,
+    public void Stop()
+    {
+        CancelPendingPreset();
+        Teams.Stop();
+    }
+
+    internal async Task<bool> SendTeamsAsync(PatliteConfig endpoint, string status, La6Colour colour,
+        CancellationToken cancellationToken)
+    {
+        if (IsBusy || cancellationToken.IsCancellationRequested)
+            return false;
+
+        CancelPendingPreset();
+        return await TransmitAsync(endpoint, new PatlitePattern { Tier1 = colour }, $"Teams {status}",
+            cancellationToken) == UdpSendResult.Sent;
+    }
+
+    private async Task<UdpSendResult> TransmitAsync(PatliteConfig? endpoint, PatlitePattern pattern, string description,
         CancellationToken cancellationToken = default)
     {
-        if (IsBusy || endpoint is not { } cfg || cancellationToken.IsCancellationRequested)
-        {
-            return false;
-        }
+        if (endpoint is not { } cfg || cancellationToken.IsCancellationRequested)
+            return UdpSendResult.Failed;
+
+        await _sendGate.WaitAsync(cancellationToken);
         IsBusy = true;
         try
         {
-            var ok = await _pns.SendPnsAsync(cfg, pattern, cancellationToken);
-            if (ok)
+            var result = await _pns.SendWithResultAsync(cfg, pattern, cancellationToken);
+            if (result == UdpSendResult.Sent)
             {
                 _logger.LogInformation("{Description} sent.", description);
                 ApplyPatternToApplied(pattern);
@@ -305,20 +353,21 @@ public class ControllerViewModel : ViewModelBase
             {
                 _logger.LogWarning("Failed to send {Description}.", description);
             }
-            return ok;
+            return result;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            return false;
+            return UdpSendResult.Failed;
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error sending {Description}.", description);
-            return false;
+            return UdpSendResult.Failed;
         }
         finally
         {
             IsBusy = false;
+            _sendGate.Release();
         }
     }
 

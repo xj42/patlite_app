@@ -1,5 +1,6 @@
-<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="using:Patlite.Avalonia.Converters" xmlns:behaviors="using:Patlite.Avalonia.Behaviors" RequestedThemeVariant="Dark" x:Class="Patlite.Avalonia.MainWindow" Title="PATLITE Controller" Icon="avares://Patlite.Avalonia/Assets/icon.png" SizeToContent="WidthAndHeight" Background="#252627" Foreground="#F4F2ED" FontSize="12">
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="using:Patlite.Avalonia.Converters" xmlns:behaviors="using:Patlite.Avalonia.Behaviors" RequestedThemeVariant="Dark" x:Class="Patlite.Avalonia.MainWindow" Title="PATLITE Controller" Icon="avares://Patlite.Avalonia/Assets/icon.png" SizeToContent="Height" Background="#252627" Foreground="#F4F2ED" FontSize="12">
   <Window.Resources>
+    <local:FlashToBoolConverter x:Key="IsFlashing"/>
     <local:La6ColourToBrushConverter x:Key="ColourBrush"/>
   </Window.Resources>
   <Window.Styles>
@@ -17,9 +18,21 @@
     <Style Selector="TextBox">
       <Setter Property="MinHeight" Value="26"/>
     </Style>
+    <Style Selector="Ellipse.flashing">
+      <Style.Animations>
+        <Animation Duration="0:0:0.35" IterationCount="Infinite" PlaybackDirection="Alternate">
+          <KeyFrame Cue="0%"><Setter Property="Opacity" Value="1"/></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="Opacity" Value="0.25"/></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
   </Window.Styles>
-  <StackPanel x:Name="Shell" Width="352">
-    <StackPanel Margin="9">
+  <Grid x:Name="Shell">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+    </Grid.RowDefinitions>
+    <StackPanel Margin="9,9,9,0">
       <Grid>
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*"/>
@@ -53,14 +66,22 @@
               <ColumnDefinition Width="*"/>
               <ColumnDefinition Width="67"/>
             </Grid.ColumnDefinitions>
-            <Button Tag="1" Click="LensClick" AutomationProperties.Name="Select tier 1" Background="Transparent" Padding="0" BorderThickness="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
-              <Grid Background="{Binding Tier1, Converter={StaticResource ColourBrush}}">
+            <Grid>
+              <Grid Background="{Binding Tier1, Converter={StaticResource ColourBrush}, ConverterParameter=Lens}">
                 <Image Source="avares://Patlite.Avalonia/Assets/Tower/lens.png" Stretch="Fill"/>
               </Grid>
-            </Button>
-            <TextBlock Text="Tier 1" VerticalAlignment="Center" Grid.Column="1" Margin="3,0,0,0"/>
+              <Button Tag="1" Click="LensClick" GotFocus="LensFocused" AutomationProperties.Name="Select tier 1" Background="Transparent">
+                <Button.Template>
+                  <ControlTemplate><Border Background="Transparent"/></ControlTemplate>
+                </Button.Template>
+              </Button>
+            </Grid>
+            <TextBlock x:Name="TierLabel1" Text="Tier 1" VerticalAlignment="Center" Grid.Column="1" Margin="3,0,0,0"/>
             <ComboBox ItemsSource="{Binding La6Colours}" SelectedItem="{Binding Tier1, Mode=TwoWay}" AutomationProperties.Name="Tier1" Grid.Column="2" x:Name="Colour1" Tag="1" GotFocus="ColourFocused"/>
-            <TextBlock Text="{Binding AppliedTier1}" VerticalAlignment="Center" Grid.Column="3" Margin="5,0,0,0"/>
+            <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="3,0,0,0">
+              <Ellipse Width="8" Height="8" Margin="0,0,3,0" Fill="{Binding AppliedTier1, Converter={StaticResource ColourBrush}}" Classes.flashing="{Binding AppliedFlash, Converter={StaticResource IsFlashing}}"/>
+              <TextBlock Text="{Binding AppliedTier1}" VerticalAlignment="Center"/>
+            </StackPanel>
           </Grid>
         </Border>
         <Border x:Name="Row2" Height="34" BorderThickness="1" BorderBrush="Transparent">
@@ -71,14 +92,22 @@
               <ColumnDefinition Width="*"/>
               <ColumnDefinition Width="67"/>
             </Grid.ColumnDefinitions>
-            <Button Tag="2" Click="LensClick" AutomationProperties.Name="Select tier 2" Background="Transparent" Padding="0" BorderThickness="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
-              <Grid Background="{Binding Tier2, Converter={StaticResource ColourBrush}}">
+            <Grid>
+              <Grid Background="{Binding Tier2, Converter={StaticResource ColourBrush}, ConverterParameter=Lens}">
                 <Image Source="avares://Patlite.Avalonia/Assets/Tower/lens.png" Stretch="Fill"/>
               </Grid>
-            </Button>
-            <TextBlock Text="Tier 2" VerticalAlignment="Center" Grid.Column="1" Margin="3,0,0,0"/>
+              <Button Tag="2" Click="LensClick" GotFocus="LensFocused" AutomationProperties.Name="Select tier 2" Background="Transparent">
+                <Button.Template>
+                  <ControlTemplate><Border Background="Transparent"/></ControlTemplate>
+                </Button.Template>
+              </Button>
+            </Grid>
+            <TextBlock x:Name="TierLabel2" Text="Tier 2" VerticalAlignment="Center" Grid.Column="1" Margin="3,0,0,0"/>
             <ComboBox ItemsSource="{Binding La6Colours}" SelectedItem="{Binding Tier2, Mode=TwoWay}" AutomationProperties.Name="Tier2" Grid.Column="2" x:Name="Colour2" Tag="2" GotFocus="ColourFocused"/>
-            <TextBlock Text="{Binding AppliedTier2}" VerticalAlignment="Center" Grid.Column="3" Margin="5,0,0,0"/>
+            <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="3,0,0,0">
+              <Ellipse Width="8" Height="8" Margin="0,0,3,0" Fill="{Binding AppliedTier2, Converter={StaticResource ColourBrush}}" Classes.flashing="{Binding AppliedFlash, Converter={StaticResource IsFlashing}}"/>
+              <TextBlock Text="{Binding AppliedTier2}" VerticalAlignment="Center"/>
+            </StackPanel>
           </Grid>
         </Border>
         <Border x:Name="Row3" Height="34" BorderThickness="1" BorderBrush="Transparent">
@@ -89,14 +118,22 @@
               <ColumnDefinition Width="*"/>
               <ColumnDefinition Width="67"/>
             </Grid.ColumnDefinitions>
-            <Button Tag="3" Click="LensClick" AutomationProperties.Name="Select tier 3" Background="Transparent" Padding="0" BorderThickness="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
-              <Grid Background="{Binding Tier3, Converter={StaticResource ColourBrush}}">
+            <Grid>
+              <Grid Background="{Binding Tier3, Converter={StaticResource ColourBrush}, ConverterParameter=Lens}">
                 <Image Source="avares://Patlite.Avalonia/Assets/Tower/lens.png" Stretch="Fill"/>
               </Grid>
-            </Button>
-            <TextBlock Text="Tier 3" VerticalAlignment="Center" Grid.Column="1" Margin="3,0,0,0"/>
+              <Button Tag="3" Click="LensClick" GotFocus="LensFocused" AutomationProperties.Name="Select tier 3" Background="Transparent">
+                <Button.Template>
+                  <ControlTemplate><Border Background="Transparent"/></ControlTemplate>
+                </Button.Template>
+              </Button>
+            </Grid>
+            <TextBlock x:Name="TierLabel3" Text="Tier 3" VerticalAlignment="Center" Grid.Column="1" Margin="3,0,0,0"/>
             <ComboBox ItemsSource="{Binding La6Colours}" SelectedItem="{Binding Tier3, Mode=TwoWay}" AutomationProperties.Name="Tier3" Grid.Column="2" x:Name="Colour3" Tag="3" GotFocus="ColourFocused"/>
-            <TextBlock Text="{Binding AppliedTier3}" VerticalAlignment="Center" Grid.Column="3" Margin="5,0,0,0"/>
+            <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="3,0,0,0">
+              <Ellipse Width="8" Height="8" Margin="0,0,3,0" Fill="{Binding AppliedTier3, Converter={StaticResource ColourBrush}}" Classes.flashing="{Binding AppliedFlash, Converter={StaticResource IsFlashing}}"/>
+              <TextBlock Text="{Binding AppliedTier3}" VerticalAlignment="Center"/>
+            </StackPanel>
           </Grid>
         </Border>
         <Border x:Name="Row4" Height="34" BorderThickness="1" BorderBrush="Transparent">
@@ -107,14 +144,22 @@
               <ColumnDefinition Width="*"/>
               <ColumnDefinition Width="67"/>
             </Grid.ColumnDefinitions>
-            <Button Tag="4" Click="LensClick" AutomationProperties.Name="Select tier 4" Background="Transparent" Padding="0" BorderThickness="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
-              <Grid Background="{Binding Tier4, Converter={StaticResource ColourBrush}}">
+            <Grid>
+              <Grid Background="{Binding Tier4, Converter={StaticResource ColourBrush}, ConverterParameter=Lens}">
                 <Image Source="avares://Patlite.Avalonia/Assets/Tower/lens.png" Stretch="Fill"/>
               </Grid>
-            </Button>
-            <TextBlock Text="Tier 4" VerticalAlignment="Center" Grid.Column="1" Margin="3,0,0,0"/>
+              <Button Tag="4" Click="LensClick" GotFocus="LensFocused" AutomationProperties.Name="Select tier 4" Background="Transparent">
+                <Button.Template>
+                  <ControlTemplate><Border Background="Transparent"/></ControlTemplate>
+                </Button.Template>
+              </Button>
+            </Grid>
+            <TextBlock x:Name="TierLabel4" Text="Tier 4" VerticalAlignment="Center" Grid.Column="1" Margin="3,0,0,0"/>
             <ComboBox ItemsSource="{Binding La6Colours}" SelectedItem="{Binding Tier4, Mode=TwoWay}" AutomationProperties.Name="Tier4" Grid.Column="2" x:Name="Colour4" Tag="4" GotFocus="ColourFocused"/>
-            <TextBlock Text="{Binding AppliedTier4}" VerticalAlignment="Center" Grid.Column="3" Margin="5,0,0,0"/>
+            <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="3,0,0,0">
+              <Ellipse Width="8" Height="8" Margin="0,0,3,0" Fill="{Binding AppliedTier4, Converter={StaticResource ColourBrush}}" Classes.flashing="{Binding AppliedFlash, Converter={StaticResource IsFlashing}}"/>
+              <TextBlock Text="{Binding AppliedTier4}" VerticalAlignment="Center"/>
+            </StackPanel>
           </Grid>
         </Border>
         <Border x:Name="Row5" Height="34" BorderThickness="1" BorderBrush="Transparent">
@@ -125,14 +170,22 @@
               <ColumnDefinition Width="*"/>
               <ColumnDefinition Width="67"/>
             </Grid.ColumnDefinitions>
-            <Button Tag="5" Click="LensClick" AutomationProperties.Name="Select tier 5" Background="Transparent" Padding="0" BorderThickness="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
-              <Grid Background="{Binding Tier5, Converter={StaticResource ColourBrush}}">
+            <Grid>
+              <Grid Background="{Binding Tier5, Converter={StaticResource ColourBrush}, ConverterParameter=Lens}">
                 <Image Source="avares://Patlite.Avalonia/Assets/Tower/lens.png" Stretch="Fill"/>
               </Grid>
-            </Button>
-            <TextBlock Text="Tier 5" VerticalAlignment="Center" Grid.Column="1" Margin="3,0,0,0"/>
+              <Button Tag="5" Click="LensClick" GotFocus="LensFocused" AutomationProperties.Name="Select tier 5" Background="Transparent">
+                <Button.Template>
+                  <ControlTemplate><Border Background="Transparent"/></ControlTemplate>
+                </Button.Template>
+              </Button>
+            </Grid>
+            <TextBlock x:Name="TierLabel5" Text="Tier 5" VerticalAlignment="Center" Grid.Column="1" Margin="3,0,0,0"/>
             <ComboBox ItemsSource="{Binding La6Colours}" SelectedItem="{Binding Tier5, Mode=TwoWay}" AutomationProperties.Name="Tier5" Grid.Column="2" x:Name="Colour5" Tag="5" GotFocus="ColourFocused"/>
-            <TextBlock Text="{Binding AppliedTier5}" VerticalAlignment="Center" Grid.Column="3" Margin="5,0,0,0"/>
+            <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="3,0,0,0">
+              <Ellipse Width="8" Height="8" Margin="0,0,3,0" Fill="{Binding AppliedTier5, Converter={StaticResource ColourBrush}}" Classes.flashing="{Binding AppliedFlash, Converter={StaticResource IsFlashing}}"/>
+              <TextBlock Text="{Binding AppliedTier5}" VerticalAlignment="Center"/>
+            </StackPanel>
           </Grid>
         </Border>
         <Grid>
@@ -285,18 +338,32 @@
             <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="Auto"/>
           </Grid.ColumnDefinitions>
-          <TextBlock Text="{Binding IsBusy, StringFormat='Busy: {0}'}" VerticalAlignment="Center"/>
+          <TextBlock Text="Ready" IsVisible="{Binding !IsBusy}" VerticalAlignment="Center"/>
+          <TextBlock Text="Sending…" IsVisible="{Binding IsBusy}" VerticalAlignment="Center"/>
           <Button Content="Off" Grid.Column="1" Command="{Binding OffCommand}" Margin="0,0,4,0"/>
           <Button Content="Send" Grid.Column="2" Command="{Binding SendCommand}" Background="#FFC043" Foreground="Black" FontWeight="Bold"/>
         </Grid>
-        <Expander Header="Activity log" Margin="0,5,0,0">
-          <StackPanel>
-            <TextBlock Text="{Binding AppliedFlash, StringFormat='Last sent flash: {0}'}" VerticalAlignment="Center"/>
-            <TextBlock Text="{Binding AppliedBuzzer, StringFormat='Last sent buzzer: {0}'}" VerticalAlignment="Center"/>
-            <ListBox x:Name="LogList" Height="80" ItemsSource="{Binding LogLines}" behaviors:AutoScrollToEnd.IsEnabled="True"/>
-          </StackPanel>
-        </Expander>
+        <ToggleButton x:Name="LogToggle" Content="Activity log" Margin="0,5,0,0" HorizontalAlignment="Stretch"/>
       </StackPanel>
     </StackPanel>
-  </StackPanel>
+    <Grid x:Name="LogArea" Grid.Row="1" Margin="9,0,9,9">
+      <Grid IsVisible="{Binding #LogToggle.IsChecked}">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <TextBlock Text="{Binding AppliedFlash, StringFormat='Last sent flash: {0}'}"/>
+        <TextBlock Grid.Row="1" Text="{Binding AppliedBuzzer, StringFormat='Last sent buzzer: {0}'}"/>
+        <Canvas Grid.Row="2" x:Name="LogViewport" MinHeight="100">
+          <ListBox x:Name="LogList" ItemsSource="{Binding LogLines}" behaviors:AutoScrollToEnd.IsEnabled="True" Width="{Binding #LogViewport.Bounds.Width}" Height="{Binding #LogViewport.Bounds.Height}"
+                   ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemTemplate>
+              <DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap"/></DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Canvas>
+      </Grid>
+    </Grid>
+  </Grid>
 </Window>

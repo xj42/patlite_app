@@ -13,20 +13,21 @@ You will need to setup the Patlite to accept UDP.
   Avalonia controller's protocol, presets, and selected/last-sent state behavior.
   See [build, run, and test instructions](Patlite.Swift/README.md).
 
-The Avalonia app uses a 400-pixel-wide window matching the WPF controller. The Controller tab has
-flash and buzzer controls with their current values at the top,
-five narrow colour selectors with applied-state indicators and preset buttons
-aligned beside them, a scrolling log, and busy status with Off/Send buttons at the bottom.
-Colour selectors include swatches, and the indicators blink
-when the applied flash setting is On. The controller uses a light theme; individual
-control rendering and window decorations vary by platform.
-All controller text, including inputs and logs, uses the bundled Inter font on
-Windows, macOS and Linux. Labels retain their smaller text size.
+The WPF and Avalonia apps open in the 286-pixel Tower Editor. Select a lens to
+focus its colour selector. The preview follows edits immediately, and the Last
+sent column shows the applied pattern. Flash and buzzer controls sit side by
+side above the quick presets. The 275-pixel Preset Console offers the same
+five one-click presets and a Custom key to return to the editor. Both screens
+include Teams status, sign-in, Off, Send, and an expandable activity log.
+
+If a preset send reports that the host or network is unreachable, the app
+retries every two seconds. Selecting another preset replaces the pending one.
+Send, Off, an accepted Teams presence update, an endpoint edit, or closing the
+window cancels the pending retry.
 
 Both .NET apps use `ControllerViewModel` for controller state and commands,
 and `TeamsViewModel` for Teams sync. `IUiDispatcher` lets each app use its own
-UI dispatcher. Avalonia uses compiled XAML bindings and an attached behavior
-for log scrolling.
+UI dispatcher. Avalonia uses an attached behavior for log scrolling.
 
 Run the Avalonia app with the .NET 11 SDK:
 
@@ -46,10 +47,10 @@ may require an administrator to approve it. Use the
 [desktop app registration guide](https://learn.microsoft.com/en-us/entra/identity-platform/scenario-desktop-app-configuration)
 for the Entra screens.
 
-In Avalonia, open **Settings** for the Patlite IP, UDP port, and Teams IDs.
-In WPF, enter the IP and port on the main screen and open **Teams…**. Enter the registration's **Application (client) ID** and **Directory (tenant)
+Open **Settings** in either app for the Patlite IP, UDP port, and the
+registration’s **Application (client) ID** and **Directory (tenant)
 ID**. Patlite saves each valid ID locally as you enter it, even if you skip
-sign-in. Select **Sign in with Microsoft…** and choose the same work or school
+sign-in. Select **Sign in** and choose the same work or school
 account you use in Teams. Patlite checks your presence through Microsoft Graph
 every 15 seconds and sends a new pattern when the status changes.
 
@@ -64,7 +65,7 @@ every 15 seconds and sends a new pattern when the status changes.
 Automatic patterns turn off the other tiers, flash, and buzzer. If presence is
 unknown or Teams is temporarily unreachable, the last pattern stays in place.
 Manual commands still work and remain applied until the next Teams status
-change. Use **Disconnect** in Avalonia Settings or the WPF Teams menu to stop syncing. The app restores the
+change. Use **Disconnect** on either controller screen to stop syncing. The app restores the
 connection on launch when the operating system's secure token cache is
 available. Otherwise, sign in again after restarting the app.
 

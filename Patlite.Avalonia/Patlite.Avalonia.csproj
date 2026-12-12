@@ -24,7 +24,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <AvaloniaResource Include="Assets/icon.png" />
+    <AvaloniaResource Include="Assets/icon.png;Assets/Tower/*.png" />
   </ItemGroup>
 
   <Import Project="Packaging/Icons.targets" />
